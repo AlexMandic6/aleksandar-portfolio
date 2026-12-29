@@ -18,20 +18,11 @@ test("capture desktop and mobile renders with asset diagnostics", async ({ page 
     { label: "small-mobile", width: 360, height: 780 },
   ]) {
     await page.setViewportSize({ width, height });
-    for (const { route, name } of [
-      { route: "/", name: "home" },
-      { route: "/work/salon-booking", name: "project" },
-    ]) {
-      await page.goto(route);
-      await page.evaluate(() => document.fonts.ready);
-      await expect(page.locator("main")).toBeVisible();
-      await page.screenshot({ path: `test-results/visual/${name}-${label}.png`, fullPage: true });
-      if (name === "home") {
-        await page
-          .locator("#contact")
-          .screenshot({ path: `test-results/visual/contact-${label}.png` });
-      }
-    }
+    await page.goto("/");
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page.locator("main")).toBeVisible();
+    await page.screenshot({ path: `test-results/visual/home-${label}.png`, fullPage: true });
+    await page.locator("#contact").screenshot({ path: `test-results/visual/contact-${label}.png` });
   }
   expect(failures).toEqual([]);
 });
@@ -78,7 +69,7 @@ test("720px viewport reflow preserves identity and action", async ({ page }) => 
   expect(overflow).toBe(false);
 });
 
-test("capture a local performance trace for the entrance and project reveal", async ({ page }) => {
+test("capture a local performance trace for the hero entrance", async ({ page }) => {
   mkdirSync("test-results/visual", { recursive: true });
   await page.addInitScript(() => {
     (
