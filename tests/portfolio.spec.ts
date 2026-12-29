@@ -16,42 +16,22 @@ test("identity and selected client work navigation", async ({ page }) => {
   await expect(work.getByRole("link")).toHaveCount(0);
 });
 
-test("Salon Booking case study explains the working flow and current limits", async ({ page }) => {
-  await page.goto("/work/salon-booking");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Salon Booking.");
-  const caseStudy = page.getByRole("article");
-  await expect(caseStudy.getByRole("heading", { name: "Why I built it" })).toBeVisible();
-  await expect(caseStudy.getByRole("heading", { name: "Reliable booking" })).toBeVisible();
-  await expect(
-    caseStudy.getByRole("heading", { name: "Different salons, one codebase" }),
-  ).toBeVisible();
-  await expect(
-    caseStudy.getByRole("list", { name: "How an appointment is reserved" }).getByRole("listitem"),
-  ).toHaveCount(4);
-  await expect(caseStudy).toContainText("weekly working hours editor");
-  await expect(caseStudy).toContainText("has not been used for live business bookings");
-  await expect(page.getByText("UI concept — synthetic data", { exact: false })).toBeVisible();
+test("retired project URLs return 404 without a redirect", async ({ request }) => {
+  for (const route of ["/work/salon-booking", "/work/saloon-booking"]) {
+    const response = await request.get(route, { maxRedirects: 0 });
+    expect(response.status(), route).toBe(404);
+  }
 });
 
-test("the old project URL permanently redirects to Salon Booking", async ({ page }) => {
-  const response = await page.request.get("/work/saloon-booking", { maxRedirects: 0 });
-  expect(response.status()).toBe(308);
-  expect(response.headers().location).toBe("/work/salon-booking");
-  await page.goto("/work/saloon-booking");
-  await expect(page).toHaveURL(/\/work\/salon-booking$/);
-});
-
-test("narrow layouts do not overflow on either route", async ({ page }) => {
+test("home layout does not overflow", async ({ page }) => {
   for (const width of [360, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const route of ["/", "/work/salon-booking"]) {
-      await page.goto(route);
-      await page.evaluate(() => document.fonts.ready);
-      const overflows = await page.evaluate(
-        () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
-      );
-      expect(overflows, `${route} at ${width}px`).toBe(false);
-    }
+    await page.goto("/");
+    await page.evaluate(() => document.fonts.ready);
+    const overflows = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
+    );
+    expect(overflows, `home at ${width}px`).toBe(false);
   }
 });
 
@@ -62,8 +42,10 @@ test("reduced motion and repeat navigation stay usable", async ({ page }) => {
   await page.goto("/");
   for (let i = 0; i < 3; i++) {
     await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("Aleksandar Mandić");
-    await page.goto("/work/salon-booking");
     await page.getByRole("navigation").getByRole("link", { name: "Work", exact: true }).click();
+    await expect(page).toHaveURL(/\/#work$/);
+    await page.getByRole("link", { name: /, home$/ }).click();
+    await expect(page).toHaveURL("/");
   }
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -105,30 +87,28 @@ test("supplied contact methods and CV resolve to real destinations", async ({ pa
   expect((await cv.body()).subarray(0, 5).toString()).toBe("%PDF-");
 });
 
-test("project navigation resolves every home section anchor", async ({ page }) => {
+test("primary navigation resolves every home section anchor", async ({ page }) => {
+  await page.goto("/");
   for (const anchor of ["Work", "About", "Contact"]) {
-    await page.goto("/work/salon-booking");
     await page.getByRole("navigation").getByRole("link", { name: anchor, exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`/#${anchor.toLowerCase()}$`));
     await expect(page.locator(`#${anchor.toLowerCase()}`)).toBeVisible();
   }
 });
 
-test("basic accessibility on both routes", async ({ page }) => {
+test("basic accessibility on the home page", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  for (const route of ["/", "/work/salon-booking"]) {
-    await page.goto(route);
-    const result = await new AxeBuilder({ page })
-      .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
-      .analyze();
-    expect(result.violations).toEqual([]);
-  }
+  await page.goto("/");
+  const result = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+    .analyze();
+  expect(result.violations).toEqual([]);
 });
 
-test("core content and links survive without JavaScript", async ({ browser }) => {
-  const context = await browser.newContext({ javaScriptEnabled: false });
+test("core content and links survive without JavaScript", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, javaScriptEnabled: false });
   const page = await context.newPage();
-  await page.goto("http://localhost:3000/");
+  await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("Aleksandar Mandić");
   await expect(page.locator(".hero").getByRole("link", { name: "Download CV" })).toBeVisible();
   await page.getByRole("link", { name: "View selected work", exact: true }).click();
@@ -137,9 +117,6 @@ test("core content and links survive without JavaScript", async ({ browser }) =>
     "Villeroy & Boch",
     "Electrolux Professional",
   ]);
-  await page.goto("http://localhost:3000/work/salon-booking");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Salon Booking");
-  await expect(page.locator(".case-visual .booking-scene")).toBeVisible();
   await context.close();
 });
 

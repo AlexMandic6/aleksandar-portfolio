@@ -31,7 +31,7 @@
 
 ## Task 1: Integrated styling migration
 
-**Files:** Modify `src/app/globals.css`, relevant `src/app/**/*.tsx`, `src/components/**/*.tsx`, local CSS, `src/mdx-components.tsx`, `src/styles/colors.ts` only as needed, `package.json`, and `pnpm-lock.yaml`. Retain/introduce scoped CSS only for complex visuals. Existing tests in `tests/` are the verification surface; update hooks only where necessary.
+**Files:** Modify `src/app/globals.css`, relevant `src/app/**/*.tsx`, `src/components/**/*.tsx`, local CSS, `src/styles/colors.ts` only as needed, `package.json`, and `pnpm-lock.yaml`. Retain/introduce scoped CSS only for complex visuals. Existing tests in `tests/` are the verification surface; update hooks only where necessary.
 
 **Interfaces:** Keep exported React module props, semantic markup, route paths, stable data hooks, and `colors` / `colorVariables` consumers compatible. Consolidate tech identity, labels, node position, path, and color in one record collection; runtime coordinates may enter scoped CSS through typed custom properties.
 

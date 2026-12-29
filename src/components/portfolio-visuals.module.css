@@ -52,17 +52,6 @@
   background: var(--palette-tag-xsolla-surface);
   color: var(--palette-tag-xsolla-ink);
 }
-
-.visual :global(.case-flow) li::before {
-  content: "0" counter(case-step);
-  display: block;
-  margin-bottom: 1.2rem;
-  color: var(--color-accent);
-  font:
-    700 0.7rem ui-monospace,
-    monospace;
-  letter-spacing: 0.12em;
-}
 @media (max-width: 767px) {
   .visual :global(.hero-name) > [data-hero-line]:last-child {
     margin-left: 0;
