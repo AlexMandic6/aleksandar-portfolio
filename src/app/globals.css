@@ -2,13 +2,6 @@
 
 @theme static {
   --color-accent-strong: var(--palette-accent-strong);
-  --color-booking-bar: var(--palette-booking-bar);
-  --color-booking-dot: var(--palette-booking-dot);
-  --color-booking-muted: var(--palette-booking-muted);
-  --color-booking-selection-ink: var(--palette-booking-selection-ink);
-  --color-booking-surface: var(--palette-booking-surface);
-  --color-case-ink: var(--palette-case-ink);
-  --color-case-surface: var(--palette-case-surface);
   --color-contact-hover: var(--palette-contact-hover);
   --color-contact-pressed: var(--palette-contact-pressed);
   --color-logo-surface: var(--palette-logo-surface);
@@ -62,7 +55,7 @@ body {
   border-color: var(--color-accent);
 }
 
-/* CSS owns link feedback; GSAP only owns name lines and booking-plane wrappers. */
+/* CSS owns link feedback; GSAP owns the hero name entrance. */
 @media (prefers-reduced-motion: no-preference) {
   .text-link:focus-visible .arrow,
   .contact-link:focus-visible .contact-link-arrow {

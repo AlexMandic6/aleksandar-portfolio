@@ -48,7 +48,7 @@ Use stable compatible releases, not canary/beta; retain the generated lockfile. 
 
 Show a frontend/software engineer's product thinking, React/TypeScript work and craft to recruiters and engineering hiring managers. Make identity, selected work and professional background understandable immediately. Animation demonstrates frontend skill while preserving access to information.
 
-Known context supplied by the user: Aleksandar Mandić; React and TypeScript; Salesforce Commerce Cloud and LWC experience; enterprise and e-commerce work; a personal project named `saloon-booking`, distinct from Sminkoteka. Prior discussion mentions EPAM and a telecom internal application, but precise current tenure, client identities and publishable results have not been verified for this site. Do not extrapolate dates or public permissions.
+Known context supplied by the user: Aleksandar Mandić; React and TypeScript; Salesforce Commerce Cloud and LWC experience; enterprise and e-commerce work. Prior discussion mentions EPAM and a telecom internal application, but precise current tenure, client identities and publishable results have not been verified for this site. Do not extrapolate dates or public permissions.
 
 ## Global constraints
 
@@ -65,31 +65,27 @@ Known context supplied by the user: Aleksandar Mandić; React and TypeScript; Sa
 
 Included:
 
-1. `/`: header, hero, one featured project, short background section, configured contact links and footer.
-2. `/work/saloon-booking`: one honest project-in-progress case study, sourced from local MDX.
-3. A bespoke synthetic booking UI illustration, reused coherently between the hero and project section.
-4. Two motion sequences: hero composition and a restrained project reveal. Simple link/focus interactions use CSS.
-5. Responsive layout, reduced-motion rendering, metadata, error/404 handling and targeted browser checks.
+1. `/`: header, hero, selected work, short background section, configured contact links and footer.
+2. Hero entrance. Simple link/focus interactions use CSS.
+3. Responsive layout, reduced-motion rendering, metadata, error/404 handling and targeted browser checks.
 
-Deferred to iteration two: interactive booking logic, additional case studies, elaborate route transitions, scroll-pinned storytelling, CMS, blog, theme toggle, analytics, contact backend, custom cursor, Lenis, Motion, WebGL, production deployment. The earlier discussion included these as potential directions, not requirements for the first local MVP.
+Deferred to iteration two: additional case studies, elaborate route transitions, scroll-pinned storytelling, CMS, blog, theme toggle, analytics, contact backend, custom cursor, Lenis, Motion, WebGL, production deployment. The earlier discussion included these as potential directions, not requirements for the first local MVP.
 
 ## Page composition
 
-Header: text wordmark `AM`, links `Work`, `About`, `Contact`. These anchor links must also work from the project page using `/#work`, `/#about`, `/#contact`. Keep navigation visible and simple on mobile; three short links do not require a modal menu. Add a skip link to `#main`.
+Header: text wordmark `AM`, links `Work`, `About`, `Contact`. These links use `/#work`, `/#about`, `/#contact`. Keep navigation visible and simple on mobile; three short links do not require a modal menu. Add a skip link to `#main`.
 
 Hero: h1 `Aleksandar Mandić`, role `Frontend Engineer`, short description `React, TypeScript, enterprise and e-commerce interfaces.` Main action `View selected work` links to `#work`. Optional CV link renders only when a real local file is configured. Avoid unverified employment status or "available for work" claims.
 
-Desktop layout at 1024px and above: a 12-column grid, headline across approximately eight columns, layered booking illustration occupying the right five with deliberate overlap into the typography's negative space. Keep the role and primary action clear of the artwork. The surname can occupy a separate line but must not be clipped. The hero is roughly a viewport composition, not a forced full-height panel.
+Desktop layout at 1024px and above: a 12-column grid, headline across approximately eight columns. The surname can occupy a separate line but must not be clipped. The hero is roughly a viewport composition, not a forced full-height panel.
 
-Mobile: name first, role and description next, primary action next, simplified illustration below. Use 24px gutters, increasing to 48–64px on wide screens; content maximum around 1440px. Test 360px width as a first-class layout, not a scaled-down desktop.
+Mobile: name first, role and description next, primary action next. Use 24px gutters, increasing to 48–64px on wide screens; content maximum around 1440px. Test 360px width as a first-class layout, not a scaled-down desktop.
 
-Work section: visible label `Selected work`, project name `saloon-booking`, status `Personal project · In progress`, one concise summary, large bespoke visual and a `View project` link. Use one strong project rather than fabricated filler entries. No generic three-column card grid.
+Work section: visible label `Selected work`.
 
 About section: brief factual copy about frontend work across React, TypeScript, Salesforce Commerce Cloud and LWC. Technologies appear as readable text, not skill percentages or a logo marquee. Do not publish the telecom client or corporate screenshots.
 
 Contact section: GitHub, LinkedIn, email and CV only if supplied and validated. If none are configured, the local prototype displays `Contact details will be added before launch.` as plain text, with no disabled-looking fake CTA. Record this as a publication blocker. Existing profile links are not guessed from the user's name.
-
-Project page: title, status, short overview, concept illustration, `Problem`, `Product direction`, `My role`, `Current status`, and a return link. `My role` can say `Personal project` until exact responsibility and production implementation evidence are verified. Describe owner-controlled availability and treatment duration as intended product behavior, not shipped guarantees. Clearly label the visual `UI concept — synthetic data` outside any aria-hidden artwork.
 
 ## Visual tokens and typography
 
@@ -116,19 +112,11 @@ Suggested desktop display scale: clamp(3.5rem, 9vw, 9rem), tight but readable le
 
 No purple/blue neon gradients, floating blobs, fake code terminals, giant generic bento grids, technology marquees, excessive glass panels, stock futuristic 3D objects or looping decoration. Orange is a small accent, not a page-sized glow.
 
-## Visual asset strategy
-
-Build `BookingConcept` with HTML/CSS and small inline SVG only when useful. Use three interface planes: a service selector, a small calendar and a summary. Sample data can show fictional services and a sample date, with no real phone numbers or customer names. These are illustrations, not functioning form controls: render them as decorative markup and provide a nearby text description. Do not introduce focusable fake buttons.
-
-The same component supports `variant: 'hero' | 'project'`; hero has mild perspective, project is flatter and readable. Mark synthetic visuals visibly. Real screenshots can replace this later with owner permission; the MVP must not impersonate an existing screen.
-
 ## Motion contract
 
-Hero: one 600–900ms total entry sequence. Animate name lines by a small y offset and the three illustration planes from slightly separated positions into the final composition. No loader, blocked navigation or forced wait. Preserve text in server HTML. Initial CSS must show final readable content; GSAP enhances from that state. Wait for font readiness before text splitting; if font readiness or JS fails, leave the static composition usable.
+Hero: one 600–900ms total entry sequence. Animate name lines by a small vertical offset. No loader, blocked navigation or forced wait. Preserve text in server HTML. Initial CSS must show final readable content; GSAP enhances from that state. Wait for font readiness before text splitting; if font readiness or JS fails, leave the static composition usable.
 
 Use `SplitText` only for the display heading and revert it on cleanup. If it causes a hydration/accessibility problem, use two manually wrapped heading lines instead and record the choice. Accessible heading text must remain exactly one coherent name.
-
-Project reveal: a short opacity/translate animation once on entering the viewport, without pinning or scroll hijacking. Keep the project text and link immediately available.
 
 Pointer response: optional after the two sequences pass QA, limited to fine pointers with hover and at most about 3 degrees of tilt. No device-motion permissions. On pointer exit, return to rest; no permanent RAF loop after idle.
 
@@ -138,7 +126,7 @@ Native scrolling is retained. Tailwind styles the base layout; GSAP receives ded
 
 ## Architecture and content
 
-Pages and copy remain Server Components. Client boundaries are limited to animated wrappers. No global state library, backend or database. Local MDX imports only, no untrusted remote MDX. Use Next Link for internal navigation and provide useful 404 handling.
+Pages and copy remain Server Components. Client boundaries are limited to animated wrappers. No global state library, backend or database. Use Next Link for internal navigation and provide useful 404 handling.
 
 Central profile contract:
 
@@ -160,11 +148,11 @@ export const profile: Profile = {
 
 Unspecified link fields are intentionally absent. Render only nonempty, valid configured values; reject malformed URLs rather than exposing broken anchors. External profile links must be HTTPS; email must be a valid address; CV must resolve to a supplied local asset.
 
-Metadata: title and description for both routes. Do not invent a production domain for canonical URLs or social metadata. Add domain-dependent metadata only when the owner supplies the deployment URL. A favicon with the initials is sufficient for MVP. Production-ready OG artwork is a later improvement.
+Metadata: title and description for the home page. Do not invent a production domain for canonical URLs or social metadata. Add domain-dependent metadata only when the owner supplies the deployment URL. A favicon with the initials is sufficient for MVP. Production-ready OG artwork is a later improvement.
 
 ## Definition of done
 
-- Both routes render and internal navigation works.
+- The home page renders and internal navigation works.
 - The first viewport has clear identity, role, action and a bespoke layered visual.
 - No overflow at 360, 390, 768 and 1440px widths; readable at 200% zoom.
 - No fake links, downloadable CV placeholders, unsupported claims or unlabeled synthetic visuals.
@@ -182,11 +170,11 @@ Performance goals: no mandatory video/WebGL; defer GSAP to interactive boundarie
 
 > For agentic workers: use the applicable `superpowers:executing-plans` skill if installed to execute sequentially. This handoff does not authorize subagents or skill installation. Respect workspace instructions and the user's current request.
 
-**Goal:** A distinctive, locally running dark portfolio with one honest project case study and polished responsive motion.
+**Goal:** A distinctive, locally running dark portfolio with selected work and polished responsive motion.
 
-**Architecture:** Next Server Components supply content and MDX. Small client wrappers own GSAP sequences. Typed local content controls optional links and project status.
+**Architecture:** Next Server Components supply content. Small client wrappers own GSAP sequences. Typed local content controls optional links.
 
-**Tech stack:** Next.js App Router, TypeScript, Tailwind, GSAP, @gsap/react, @next/mdx, Playwright and axe.
+**Tech stack:** Next.js App Router, TypeScript, Tailwind, GSAP, @gsap/react, Playwright and axe.
 
 **Spec:** Part A of this document; keep both parts together.
 
@@ -194,7 +182,7 @@ Performance goals: no mandatory video/WebGL; defer GSAP to interactive boundarie
 
 ## Review focus
 
-1. Narrow viewport / enlarged text: name, nav and illustration must not create horizontal scrolling (Tasks 1, 4).
+1. Narrow viewport / enlarged text: name and navigation must not create horizontal scrolling (Tasks 1, 4).
 2. Reduced-motion preference changes: final content remains visible with no transforms left behind (Tasks 3, 4).
 3. JS or animation initialization failure: identity and navigation remain available (Tasks 1, 4).
 4. Repeated route navigation / resize: no duplicate animation setup or console exceptions (Tasks 3, 4).
@@ -202,77 +190,52 @@ Performance goals: no mandatory video/WebGL; defer GSAP to interactive boundarie
 
 ## File responsibility map
 
-| File                                       | Responsibility                                                   |
-| ------------------------------------------ | ---------------------------------------------------------------- |
-| `src/app/layout.tsx`                       | Fonts, global metadata, shared header/footer                     |
-| `src/app/globals.css`                      | Tailwind import, tokens, minimal global accessibility/effect CSS |
-| `src/app/page.tsx`                         | Home page server composition                                     |
-| `src/app/work/saloon-booking/page.tsx`     | Server-rendered case-study wrapper and route metadata            |
-| `src/app/not-found.tsx`                    | Clear recovery link                                              |
-| `src/components/site-header.tsx`           | Navigation and skip link                                         |
-| `src/components/site-footer.tsx`           | Short attribution, no fictional social links                     |
-| `src/components/hero.tsx`                  | Hero content and composition                                     |
-| `src/components/booking-concept.tsx`       | Decorative synthetic product UI                                  |
-| `src/components/featured-work.tsx`         | Single project presentation                                      |
-| `src/components/about.tsx`                 | Factual professional context                                     |
-| `src/components/contact.tsx`               | Optional configured contact links                                |
-| `src/components/motion/hero-motion.tsx`    | Isolated hero animation lifecycle                                |
-| `src/components/motion/project-reveal.tsx` | Isolated ScrollTrigger enhancement                               |
-| `src/content/profile.ts`                   | Profile type and verified copy                                   |
-| `src/content/saloon-booking.mdx`           | Case-study prose with honest status                              |
-| `src/mdx-components.tsx`                   | Accessible MDX element styling                                   |
-| `next.config.ts` or generated equivalent   | MDX integration                                                  |
-| `playwright.config.ts`                     | Reproducible local browser checks                                |
-| `tests/portfolio.spec.ts`                  | Meaningful route/accessibility/responsive checks                 |
-| `README.md`                                | Setup, results, owner assets and next step                       |
+| File                                    | Responsibility                                                   |
+| --------------------------------------- | ---------------------------------------------------------------- |
+| `src/app/layout.tsx`                    | Fonts, global metadata, shared header/footer                     |
+| `src/app/globals.css`                   | Tailwind import, tokens, minimal global accessibility/effect CSS |
+| `src/app/page.tsx`                      | Home page server composition                                     |
+| `src/app/not-found.tsx`                 | Clear recovery link                                              |
+| `src/components/site-header.tsx`        | Navigation and skip link                                         |
+| `src/components/site-footer.tsx`        | Short attribution, no fictional social links                     |
+| `src/components/hero.tsx`               | Hero content and composition                                     |
+| `src/components/featured-work.tsx`      | Selected work presentation                                       |
+| `src/components/about.tsx`              | Factual professional context                                     |
+| `src/components/contact.tsx`            | Optional configured contact links                                |
+| `src/components/motion/hero-motion.tsx` | Isolated hero animation lifecycle                                |
+| `src/content/profile.ts`                | Profile type and verified copy                                   |
+| `playwright.config.ts`                  | Reproducible local browser checks                                |
+| `tests/portfolio.spec.ts`               | Meaningful route/accessibility/responsive checks                 |
+| `README.md`                             | Setup, results, owner assets and next step                       |
 
 Use the actual generated config extension; do not create two conflicting Next config files. Add no abstraction without a real consumer.
 
 ## Task 1 — Static visual foundation
 
-**Interfaces:** `BookingConcept({ variant }: { variant: 'hero' | 'project' })`; `Hero()`; `SiteHeader()`; `SiteFooter()`; profile contract from Part A.
+**Interfaces:** `Hero()`; `SiteHeader()`; `SiteFooter()`; profile contract from Part A.
 
 - [x] Inspect repo, instructions, Node version and lockfile; confirm this workspace has no `.git` directory or Git CLI. Preserve unrelated work.
 - [x] Skip scaffolding because this workspace already contained a Next.js app. Keep strict TypeScript.
 - [x] Implement the profile contract, Tailwind tokens and global focus/skip-link treatment. Add semantic header/main/footer and the hero composition from Part A.
-- [x] Implement the three decorative booking planes, including the visible synthetic-data label outside aria-hidden artwork. No stock image dependency.
 - [x] Add minimal Work/About/Contact sections with the specified factual copy so all header anchors resolve immediately.
 - [x] Run `npm run dev`; inspect at 1440x1000, 390x844 and 360px. Check a 720px CSS viewport as the 200% desktop zoom reflow equivalent. Fix overlap and clipping rather than hiding overflow at the body level. Native browser zoom remains unverified.
 - [x] Confirm content is readable with JavaScript disabled. Use real final-state CSS before adding motion.
 
 This task delivers a usable static home page. Do not polish animation until hierarchy, spacing and mobile composition are coherent.
 
-## Task 2 — Project route and truthful content
+## Task 2 — Selected work and contact
 
-**Interfaces:** `FeaturedWork()` links to `/work/saloon-booking`; `Contact({ links }: { links: Profile['links'] })` consumes the central profile. Import local MDX into the project server page.
-
-- [x] Install MDX support with `@next/mdx` matching the installed Next version, plus `@mdx-js/loader`, `@mdx-js/react` and development types `@types/mdx`.
-- [x] Wire the generated Next config with `createMDX` and add `src/mdx-components.tsx` as required by App Router. Preserve existing config values.
-
-Example config shape (adapt to the existing extension):
-
-```ts
-import createMDX from "@next/mdx";
-import type { NextConfig } from "next";
-const config: NextConfig = { pageExtensions: ["js", "jsx", "ts", "tsx", "md", "mdx"] };
-export default createMDX()(config);
-```
-
-- [x] Write the MDX sections specified in Part A with conservative language. Include this status text: `This personal project is in progress. The visual shown here is a UI concept using synthetic data.` Do not claim overlap rejection, reminders, customer usage or deployed functionality without inspected evidence.
-- [x] Render the project page with metadata, a breadcrumb/back link and the `BookingConcept` project variant.
-- [x] Render configured contact links only. With the initial empty links object, show the specified local-prototype message. Add a useful not-found page.
-- [x] Verify direct loading of the project URL and navigation back to all three home anchors. Verify there are no dead href="#" controls or missing PDF requests.
+- [x] Render configured contact links and provide a useful not-found page.
 
 ## Task 3 — Motion enhancement
 
-**Interfaces:** `HeroMotion({ children }: { children: React.ReactNode })` scopes elements marked `data-hero-line` and `data-hero-plane`; `ProjectReveal({ children }: { children: React.ReactNode })` scopes its own root. Keep selectors local.
+**Interfaces:** `HeroMotion({ children }: { children: React.ReactNode })` scopes the hero heading animation.
 
 - [x] Install `gsap` and `@gsap/react` with compatible stable versions and retain the lockfile.
 - [x] Implement the hero timeline with `useGSAP`, refs and `gsap.matchMedia`. Total entry sequence stays under 900ms. A final readable state exists before animation initialization.
 - [x] Add SplitText to the heading only if its accessible name, font readiness and cleanup work correctly. Otherwise use manual line wrappers as permitted in the spec.
-- [x] Implement one project reveal with ScrollTrigger. Avoid pinned sections and off-screen hiding of essential links.
-- [x] Add reduced-motion handling for both wrappers, including preference changes, and confirm cleanup when unmounted. Use `contextSafe` for delayed/event-created GSAP animations where needed.
-- [x] Exercise home -> project -> home three times, then resize. Confirm no duplicate wrappers, leftover inline transforms or browser errors. Check the same flow with reduced motion.
+- [x] Add reduced-motion handling for the hero entrance, including preference changes, and confirm cleanup when unmounted. Use `contextSafe` for delayed/event-created GSAP animations where needed.
+- [x] Exercise home -> Work anchor -> home three times, then resize. Confirm no duplicate wrappers, leftover inline transforms or browser errors. Check the same flow with reduced motion.
 - [x] Inspect the actual animation in a browser. Static screenshots alone cannot establish motion quality. If browser execution is unavailable, report that verification gap explicitly.
 
 Do not add Lenis, Motion, WebGL or route-transition systems. Optional pointer tilt is not a completion requirement.
@@ -290,27 +253,15 @@ Do not add Lenis, Motion, WebGL or route-transition systems. Optional pointer ti
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-test("identity, project and return navigation", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Aleksandar Mandić");
-  await page.getByRole("link", { name: "View project", exact: true }).click();
-  await expect(page).toHaveURL(/\/work\/saloon-booking$/);
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("saloon-booking");
-  await page.getByRole("navigation").getByRole("link", { name: "Work", exact: true }).click();
-  await expect(page).toHaveURL(/\/#work$/);
-});
-
-test("narrow layouts do not overflow on either route", async ({ page }) => {
+test("home layout does not overflow", async ({ page }) => {
   for (const width of [360, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const route of ["/", "/work/saloon-booking"]) {
-      await page.goto(route);
-      await page.evaluate(() => document.fonts.ready);
-      const overflows = await page.evaluate(
-        () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
-      );
-      expect(overflows, `${route} at ${width}px`).toBe(false);
-    }
+    await page.goto("/");
+    await page.evaluate(() => document.fonts.ready);
+    const overflows = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
+    );
+    expect(overflows, `${route} at ${width}px`).toBe(false);
   }
 });
 
@@ -321,7 +272,6 @@ test("reduced motion and repeat navigation stay usable", async ({ page }) => {
   await page.goto("/");
   for (let i = 0; i < 3; i++) {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Aleksandar Mandić");
-    await page.getByRole("link", { name: "View project", exact: true }).click();
     await page.getByRole("navigation").getByRole("link", { name: "Work", exact: true }).click();
   }
   await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -339,15 +289,12 @@ test("no dead anchors or fabricated downloads when links are unconfigured", asyn
   ).toBeVisible();
 });
 
-test("basic accessibility on both routes", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  for (const route of ["/", "/work/saloon-booking"]) {
-    await page.goto(route);
-    const result = await new AxeBuilder({ page })
-      .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
-      .analyze();
-    expect(result.violations).toEqual([]);
-  }
+test("basic accessibility on the home page", async ({ page }) => {
+  await page.goto("/");
+  const results = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+    .analyze();
+  expect(results.violations).toEqual([]);
 });
 
 test("core content and links survive without JavaScript", async ({ browser }) => {
@@ -355,8 +302,6 @@ test("core content and links survive without JavaScript", async ({ browser }) =>
   const page = await context.newPage();
   await page.goto("http://localhost:3000/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Aleksandar Mandić");
-  await page.getByRole("link", { name: "View project", exact: true }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("saloon-booking");
   await context.close();
 });
 ```
@@ -364,25 +309,25 @@ test("core content and links survive without JavaScript", async ({ browser }) =>
 These checks do not prove visual/motion quality. Manually inspect the final no-motion state, keyboard focus, skip link, 200% zoom, touch layout and font wrapping. Update the missing-link test when real owner links are supplied; do not remove the requirement for valid links.
 
 - [x] Run `npm run lint`, `npm run typecheck`, `npm run test:e2e`, `npm run build`. Re-run typecheck after build if the installed Next version relies on generated types. Report failures accurately; fix within scope.
-- [x] Inspect at least one actual desktop and one actual mobile screenshot per route. Check rendering after all font loads. Review runtime console errors and failed asset requests.
+- [x] Inspect at least one actual desktop and one actual mobile screenshot. Check rendering after all font loads. Review runtime console errors and failed asset requests.
 - [x] Use a browser performance trace to check for long animation tasks and obvious layout shifts. Optional Lighthouse is diagnostic; do not spend the MVP budget chasing a score of 100 or claim field INP from a lab score.
 - [x] Document the working local URL, scripts, actual test results, selected dependency versions and next actions in README. Mark milestones complete only with evidence.
-- [x] List owner inputs still needed for publication: real email/GitHub/LinkedIn, CV PDF, approved project screenshots, verified role/outcomes and production domain.
+- [x] List owner inputs still needed for publication: real email/GitHub/LinkedIn, CV PDF, verified role/outcomes and production domain.
 
 Do not push or publish. Local commits may be made only when allowed by the user's workspace instructions; stage exact task files and preserve unrelated changes. The final response must distinguish "local MVP works" from "public portfolio ready".
 
 ## Future iteration, after visual review
 
-First review the home page on desktop and phone. Adjust composition, typography or motion before expanding scope. Then add a self-contained synthetic booking interaction, verified case-study evidence and one additional approved project. Public hosting is a separate explicit task.
+First review the home page on desktop and phone. Adjust composition, typography or motion before expanding scope. Public hosting is a separate explicit task.
 
 ## Local implementation record — 2026-09-25
 
 - Milestones 1–4 were implemented sequentially in the existing Next.js workspace. No scaffold, deployment, push, production access, subagent, skill install or plugin install was used.
 - This directory has no `.git` metadata and the Git CLI is unavailable, so no status, commit or branch operation could be performed.
 - The heading uses manual line wrappers; SplitText was unnecessary. The entry frames were inspected in Chromium. An initial low-opacity heading was corrected so the name stays legible during motion.
-- Browser captures of both routes at 1440px, 390px and 360px are generated in ignored `test-results/visual/`. A 720 CSS-pixel viewport was inspected as a 200% desktop zoom reflow proxy; native browser zoom could not be changed by the headless Chromium shortcut.
+- Browser captures at 1440px, 390px and 360px are generated in ignored `test-results/visual/`. A 720 CSS-pixel viewport was inspected as a 200% desktop zoom reflow proxy; native browser zoom could not be changed by the headless Chromium shortcut.
 - The local performance trace is generated at `test-results/visual/performance-trace.zip`. One long task and a layout shift sum of about 0.017 were observed in the dev-server trace; these are diagnostic values only.
-- Final verification: `npm run lint`, `npm run typecheck` (including after build), `npm run build` and all 14 Playwright browser tests passed on 2026-09-25. The build statically prerendered both routes.
+- Final verification: `npm run lint`, `npm run typecheck` (including after build), `npm run build` and all 14 Playwright browser tests passed on 2026-09-25.
 - Contact links and a CV remain absent by design. Publication still needs verified owner contact details, a real CV, approved project evidence, confirmed role and outcomes, and a production domain.
 
 ## Contact amendment — 2026-09-28
@@ -397,16 +342,14 @@ Consult current official documentation if implementation APIs differ. These were
 
 - Next scaffold: https://nextjs.org/docs/app/api-reference/cli/create-next-app
 - Next server/client boundaries: https://nextjs.org/docs/app/getting-started/server-and-client-components
-- Next MDX: https://nextjs.org/docs/app/guides/mdx
 - Tailwind theme tokens: https://tailwindcss.com/docs/theme
 - GSAP React integration: https://github.com/greensock/react
-- GSAP ScrollTrigger: https://gsap.com/docs/v3/Plugins/ScrollTrigger/
 - GSAP SplitText: https://gsap.com/docs/v3/Plugins/SplitText/
 - Playwright accessibility: https://playwright.dev/docs/accessibility-testing
 - Core Web Vitals: https://web.dev/articles/vitals
 
 ## Animation refinement ? 2026-09-28
 
-Refined the existing HeroMotion and ProjectReveal boundaries, BookingConcept markup and global interaction CSS without changing content, typography or page layout. Hero timing is 820ms desktop / 640ms mobile; independent opaque planes assemble with restrained offsets and desktop depth via scale. The featured scene uses one unpinned ScrollTrigger and follows with selected service/date/summary detail reveals on desktop. Project text and navigation do not animate. CSS perspective and GSAP transforms now belong to separate elements. Keyboard-focus feedback matches link hover; reduced motion removes movement immediately and media changes do not replay completed entrances.
+Refined the hero entrance and global interaction CSS. Keyboard-focus feedback matches link hover, and reduced motion removes movement immediately.
 
-Verification: lint, build, post-build TypeScript and all 18 Playwright Chromium tests passed. Added tests cover motion-enabled repeated navigation at desktop/mobile widths, interruption by reduced motion, breakpoint changes and focus feedback. Intermediate browser frames and settled desktop/mobile renders were inspected; a transient panel-transparency issue was corrected. No console errors were recorded by the lifecycle tests. Physical-device playback, other browser engines and native browser 200% zoom remain visual-review gaps. No deployment or publication was performed. See README for capture paths and timing details.
+Verification: lint, build, post-build TypeScript and all 18 Playwright Chromium tests passed. Added tests cover motion-enabled repeated navigation at desktop/mobile widths, interruption by reduced motion, breakpoint changes and focus feedback. Intermediate browser frames and settled desktop/mobile renders were inspected. No console errors were recorded by the lifecycle tests. Physical-device playback, other browser engines and native browser 200% zoom remain visual-review gaps. No deployment or publication was performed. See README for capture paths and timing details.

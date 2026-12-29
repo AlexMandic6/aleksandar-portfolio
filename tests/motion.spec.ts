@@ -60,7 +60,8 @@ for (const width of [390, 1440]) {
     for (let cycle = 0; cycle < 3; cycle++) {
       await action.click();
       await expect(page).toHaveURL(/\/#work$/);
-      await page.goto("/work/salon-booking");
+      // A query change leaves the hash-only navigation and loads a fresh document.
+      await page.goto("/?motion-check");
       await page.getByRole("link", { name: /, home$/ }).click();
       await expect(page).toHaveURL("/");
       await expect(
