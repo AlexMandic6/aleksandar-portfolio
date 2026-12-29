@@ -8,6 +8,10 @@ import styles from "./tech-stack.module.css";
 
 gsap.registerPlugin(useGSAP, MotionPathPlugin);
 
+const diagramSize = 384;
+const dotRadius = 3;
+const flightDuration = 3.1;
+
 type TechNodeStyle = CSSProperties & {
   "--node-x": string;
   "--node-y": string;
@@ -71,6 +75,19 @@ const technologies = [
     color: "var(--palette-tech-lwc)",
   },
 ];
+
+function getHubContact(path: ReturnType<typeof MotionPathPlugin.getRawPath>, radius: number) {
+  const center = diagramSize / 2;
+  let outside = 0;
+  let inside = 1;
+  for (let step = 0; step < 10; step++) {
+    const progress = (outside + inside) / 2;
+    const { x, y } = MotionPathPlugin.getPositionOnPath(path, progress);
+    if (Math.hypot(x - center, y - center) > radius) outside = progress;
+    else inside = progress;
+  }
+  return inside;
+}
 
 function TechSymbol({ technology }: { technology: string }) {
   if (technology === "react")
@@ -170,37 +187,92 @@ function TechSymbol({ technology }: { technology: string }) {
 export function TechStack() {
   const id = useId();
   const root = useRef<HTMLElement>(null);
+  const dotLayer = useRef<SVGSVGElement>(null);
+  const hub = useRef<HTMLDivElement>(null);
   const [highlighted, setHighlighted] = useState<string | null>(null);
 
   useGSAP(
     () => {
       const media = gsap.matchMedia();
       media.add("(prefers-reduced-motion: no-preference)", () => {
-        const pulses = root.current?.querySelectorAll<SVGGElement>("[data-tech-pulse]");
-        if (!root.current || !pulses) return;
-        const timeline = gsap.timeline({ repeat: -1, repeatDelay: 0.9, paused: true });
-        pulses.forEach((pulse, index) => {
-          const start = index * 0.65;
-          timeline.fromTo(pulse, { opacity: 0 }, { opacity: 0.9, duration: 0.25 }, start);
-          timeline.fromTo(
-            pulse,
-            { motionPath: { path: technologies[index].path, start: 0, end: 0 } },
-            {
-              motionPath: { path: technologies[index].path },
-              duration: 2.4,
-              ease: "none",
-            },
-            start,
-          );
-          timeline.to(pulse, { opacity: 0, duration: 0.25 }, start + 2.15);
-        });
+        const section = root.current;
+        const svg = dotLayer.current;
+        const center = hub.current;
+        const glyph = center?.querySelector("[data-tech-hub-glyph]");
+        if (!section || !svg || !center || !glyph) return;
+
+        const dots = svg.querySelectorAll<SVGGElement>("[data-tech-pulse]");
+        const glows = center.querySelectorAll<HTMLElement>("[data-tech-hub-glow]");
+        const glyphPulse = gsap
+          .timeline({ paused: true })
+          .to(glyph, { scale: 1.045, duration: 0.16, ease: "sine.out" })
+          .to(glyph, { scale: 1, duration: 0.42, ease: "sine.inOut" });
+        const activeFlights = new Set<gsap.core.Timeline>();
+        const routes = gsap.utils.shuffle(
+          technologies.map(({ path }, index) => {
+            const dot = dots[index];
+            const glow = glows[index];
+            const measuredPath = MotionPathPlugin.cacheRawPathMeasurements(
+              MotionPathPlugin.getRawPath(path),
+            );
+            const flight = gsap.timeline({
+              paused: true,
+              onComplete: () => {
+                activeFlights.delete(flight);
+              },
+            });
+            flight
+              .fromTo(dot, { opacity: 0 }, { opacity: 0.95, duration: 0.25 }, 0)
+              .to(dot, { motionPath: { path }, duration: flightDuration, ease: "none" }, 0);
+
+            const absorption = gsap
+              .timeline()
+              .to(dot, { opacity: 0, duration: 0.42, ease: "sine.inOut" }, 0)
+              .fromTo(
+                glow,
+                { opacity: 0 },
+                {
+                  opacity: 0.54,
+                  duration: 0.16,
+                  ease: "sine.out",
+                  onStart: () => {
+                    glyphPulse.restart();
+                  },
+                },
+                0,
+              )
+              .to(glow, { opacity: 0, duration: 0.48, ease: "power1.out" });
+            flight.add(absorption, flightDuration);
+            return { flight, absorption, measuredPath };
+          }),
+        );
+
+        const launchNext = gsap
+          .delayedCall(0.12, () => {
+            // Pick from the three least recently launched routes so each dot has time to finish.
+            const [route] = routes.splice(gsap.utils.random(0, 2, 1), 1);
+            routes.push(route);
+            const radius = (center.offsetWidth * diagramSize) / (svg.clientWidth * 2) + dotRadius;
+            const contact = getHubContact(route.measuredPath, radius);
+            route.absorption.startTime(contact * flightDuration);
+            activeFlights.add(route.flight);
+            route.flight.restart();
+            launchNext.delay(gsap.utils.random(1.15, 1.85)).restart(true);
+          })
+          .pause();
+
         let inView = false;
-        const sync = () => timeline.paused(!inView || document.hidden);
+        const sync = () => {
+          const paused = !inView || document.hidden;
+          launchNext.paused(paused);
+          activeFlights.forEach((flight) => flight.paused(paused));
+          if (paused || glyphPulse.progress() > 0) glyphPulse.paused(paused);
+        };
         const observer = new IntersectionObserver(([entry]) => {
           inView = entry.isIntersecting;
           sync();
         });
-        observer.observe(root.current);
+        observer.observe(section);
         document.addEventListener("visibilitychange", sync);
         return () => {
           observer.disconnect();
@@ -227,10 +299,36 @@ export function TechStack() {
         </span>
       </div>
       <div className={styles.diagram}>
-        <svg className={styles.connections} viewBox="0 0 384 384" aria-hidden="true">
+        <svg
+          className={styles.connections}
+          viewBox={`0 0 ${diagramSize} ${diagramSize}`}
+          aria-hidden="true"
+        >
           {technologies.map((technology) => (
             <path key={technology.path} d={technology.path} className={styles.path} />
           ))}
+        </svg>
+        <div ref={hub} className={styles.hub} aria-hidden="true">
+          <span className={styles.hubFace}>
+            {technologies.map(({ key, color }) => (
+              <span
+                key={key}
+                className={styles.hubGlow}
+                data-tech-hub-glow
+                style={{ "--hub-glow": color } as CSSProperties}
+              />
+            ))}
+            <span className={styles.hubGlyph} data-tech-hub-glyph>
+              &lt;/&gt;
+            </span>
+          </span>
+        </div>
+        <svg
+          ref={dotLayer}
+          className={styles.connections}
+          viewBox={`0 0 ${diagramSize} ${diagramSize}`}
+          aria-hidden="true"
+        >
           {technologies.map((technology) => (
             <g
               key={technology.path}
@@ -239,13 +337,10 @@ export function TechStack() {
               fill={technology.color}
             >
               <circle r="9" opacity=".12" />
-              <circle r="3" />
+              <circle r={dotRadius} />
             </g>
           ))}
         </svg>
-        <div className={styles.hub} aria-hidden="true">
-          <span>&lt;/&gt;</span>
-        </div>
         <ul className="tech-nodes p-0 m-0 list-none" aria-label="Technologies I work with">
           {technologies.map((technology) => (
             <li

@@ -5,11 +5,85 @@ test("the connected tech animation plays automatically", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
   const stack = page.getByRole("region", { name: "Tech stack" });
-  const connections = stack.locator("svg").first();
-  const before = await connections.screenshot({ caret: "initial" });
+  const dots = stack.locator("[data-tech-pulse]");
   await expect
-    .poll(async () => (await connections.screenshot({ caret: "initial" })).equals(before))
-    .toBe(false);
+    .poll(() =>
+      dots.evaluateAll((elements) =>
+        elements.some((dot) => Number(getComputedStyle(dot).opacity) > 0),
+      ),
+    )
+    .toBe(true);
+});
+
+test("the hub pulses as it absorbs successive dots", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.addInitScript(() => {
+    // Keep the hero's WebGL backdrop from delaying frame sampling in headless Chromium.
+    const getContext = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (
+      this: HTMLCanvasElement,
+      type: string,
+      ...options: unknown[]
+    ) {
+      if (type === "webgl2" && this.classList.contains("ghost-fibers-canvas")) return null;
+      return Reflect.apply(getContext, this, [type, ...options]);
+    };
+  });
+  await page.goto("/");
+  const stack = page.getByRole("region", { name: "Tech stack" });
+  await stack.scrollIntoViewIfNeeded();
+
+  const { contacts, sawAbsorption, sawGlyphPulse } = await stack.evaluate(async (section) => {
+    const dots = section.querySelectorAll("[data-tech-pulse] circle:last-child");
+    const glows = Array.from(section.querySelectorAll("[data-tech-hub-glow]"));
+    const glyph = section.querySelector("[data-tech-hub-glyph]")!;
+    const isLit = (glow: Element) => Number(getComputedStyle(glow).opacity) > 0.02;
+    const lit = glows.map(isLit);
+    const contacts: { time: number; distanceFromRim: number }[] = [];
+    const deadline = performance.now() + 16_000;
+    let sawAbsorption = false;
+    let sawGlyphPulse = false;
+
+    while (contacts.length < 7 && performance.now() < deadline) {
+      const time = await new Promise<number>((resolve) => requestAnimationFrame(resolve));
+      glows.forEach((glow, index) => {
+        const wasLit = lit[index];
+        lit[index] = isLit(glow);
+        if (!lit[index]) return;
+
+        const hub = glow.parentElement!.getBoundingClientRect();
+        const dot = dots[index];
+        const bounds = dot.getBoundingClientRect();
+        const distance = Math.hypot(
+          bounds.x + bounds.width / 2 - (hub.x + hub.width / 2),
+          bounds.y + bounds.height / 2 - (hub.y + hub.height / 2),
+        );
+        const distanceFromRim = distance - (hub.width + bounds.width) / 2;
+        if (!wasLit) contacts.push({ time, distanceFromRim });
+        if (distance + bounds.width / 2 < hub.width / 2) {
+          const opacity = Number(getComputedStyle(dot.parentElement!).opacity);
+          sawAbsorption ||= opacity > 0.05 && opacity < 0.9;
+        }
+        const transform = getComputedStyle(glyph).transform;
+        sawGlyphPulse ||= transform !== "none" && new DOMMatrixReadOnly(transform).a > 1.01;
+      });
+    }
+
+    return { contacts, sawAbsorption, sawGlyphPulse };
+  });
+
+  expect(contacts.length).toBeGreaterThanOrEqual(7);
+  expect(sawAbsorption).toBe(true);
+  expect(sawGlyphPulse).toBe(true);
+  expect(contacts.some((contact) => Math.abs(contact.distanceFromRim) < 8)).toBe(true);
+  for (const [index, contact] of contacts.entries()) {
+    expect(contact.distanceFromRim).toBeLessThan(4);
+    if (index > 0) {
+      const gap = contact.time - contacts[index - 1].time;
+      expect(gap).toBeGreaterThan(900);
+      expect(gap).toBeLessThan(2_200);
+    }
+  }
 });
 
 test("technology labels remain available with reduced motion and without JavaScript", async ({

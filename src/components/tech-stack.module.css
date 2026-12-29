@@ -28,6 +28,7 @@
   width: 100%;
   height: 100%;
   overflow: visible;
+  pointer-events: none;
 }
 .path {
   fill: none;
@@ -105,7 +106,8 @@
   transform: translate(-50%, calc(var(--hub-size) / -2));
   text-align: center;
 }
-.hub > span {
+.hubFace {
+  position: relative;
   display: grid;
   place-items: center;
   width: var(--hub-size);
@@ -127,19 +129,35 @@
     sans-serif;
   letter-spacing: -0.07em;
 }
-.hub p {
-  margin-top: 0.65rem;
-  color: var(--color-muted);
-  font-size: 0.7rem;
+.hubGlow {
+  --hub-light: color-mix(in srgb, var(--palette-accent-soft) 55%, var(--hub-glow));
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: radial-gradient(
+    circle closest-side,
+    color-mix(in srgb, var(--hub-light) 52%, transparent),
+    color-mix(in srgb, var(--hub-light) 18%, transparent) 54%,
+    transparent
+  );
+  box-shadow:
+    inset 0 0 0.35rem color-mix(in srgb, var(--hub-light) 32%, transparent),
+    0 0 0.45rem color-mix(in srgb, var(--hub-light) 18%, transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+.hubGlyph {
+  position: relative;
 }
 @media (prefers-reduced-motion: reduce) {
-  .pulse {
+  .pulse,
+  .hubGlow {
     opacity: 0 !important;
   }
 }
 @media (forced-colors: active) {
   .symbol,
-  .hub > span {
+  .hubFace {
     border-color: CanvasText;
   }
   .symbol {
@@ -148,7 +166,8 @@
   .path {
     stroke: CanvasText;
   }
-  .symbol::before {
+  .symbol::before,
+  .hubGlow {
     display: none;
   }
   .node[data-highlighted] .symbol {
